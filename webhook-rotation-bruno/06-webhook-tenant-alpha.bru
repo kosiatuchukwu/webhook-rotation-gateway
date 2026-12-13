@@ -1,0 +1,27 @@
+meta {
+  name: 06 Webhook Tenant Alpha
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/webhooks/payments
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-Tenant-ID: tenant-alpha
+  X-Webhook-Signature: sha256=d11737eecb9bcb135ad78ec3c41d76d01027d0c85e08b3f29ec245d3aac620ff
+}
+
+body:json {
+  {"event_id":"evt_2001","type":"invoice.paid","amount":9900,"currency":"GBP"}
+}
+
+tests {
+  test("returns 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

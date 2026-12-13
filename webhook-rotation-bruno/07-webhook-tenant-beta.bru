@@ -1,0 +1,27 @@
+meta {
+  name: 07 Webhook Tenant Beta
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/webhooks/payments
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-Tenant-ID: tenant-beta
+  X-Webhook-Signature: sha256=8fc5fba9521717223f640480c5b5dd673a381a7f2aaeea202161ba51e503c5df
+}
+
+body:json {
+  {"event_id":"evt_3001","type":"invoice.paid","amount":3100,"currency":"GBP"}
+}
+
+tests {
+  test("returns 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: 05 Webhook Malformed Header
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/webhooks/payments
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-Tenant-ID: tenant-checkout
+  X-Webhook-Signature: malformed_signature_without_prefix
+}
+
+body:json {
+  {"event_id":"evt_1003","type":"payment.failed","amount":1500,"currency":"GBP"}
+}
+
+tests {
+  test("returns client error", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

@@ -1,0 +1,37 @@
+meta {
+  name: 06 Webhook Tampered Payload
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/webhooks/payments
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-Tenant-ID: tenant-security
+}
+
+body:json {
+  {
+    "event_id": "evt_tampered_001",
+    "type": "payment.succeeded",
+    "amount": 500
+  }
+}
+
+script:pre-request {
+  const raw = req.getBody();
+  const obj = typeof raw === "string" ? JSON.parse(raw) : { ...raw };
+  obj.amount = 999999;
+  req.setBody(JSON.stringify(obj));
+}
+
+tests {
+  test("tampered 401", () => {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

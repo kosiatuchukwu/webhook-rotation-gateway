@@ -12,16 +12,21 @@ post {
 
 headers {
   Content-Type: application/json
-  X-Tenant-ID: tenant-checkout
-  X-Webhook-Signature: sha256=f4eb2b7ad53fdf4c1bb1246072c9030af3f487a4538ee8fdfccc1cd11a21bdc6
+  X-Tenant-ID: tenant-legacy
 }
 
 body:json {
-  {"event_id":"evt_1002","type":"payment.succeeded","amount":7200,"currency":"GBP"}
+  {
+    "event_id": "evt_retiring_001",
+    "type": "payment.succeeded",
+    "amount": 1500
+  }
 }
 
 tests {
-  test("returns 200", function() {
-    expect(res.getStatus()).to.equal(200);
+  test("retiring key policy", () => {
+    const exp = Number(bru.getEnvVar("expectedRetiringStatus"));
+    expect(res.getStatus()).to.equal(exp);
+    if (exp === 200) expect(res.getBody().verified_with).to.equal("retiring");
   });
 }

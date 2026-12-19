@@ -12,16 +12,27 @@ post {
 
 headers {
   Content-Type: application/json
-  X-Tenant-ID: tenant-checkout
-  X-Webhook-Signature: sha256=3ef0fb2d50d8b0dddfbc6c3d6cb093aba335bec78ecffc424ba536088a16509a
+  X-Tenant-ID: tenant-active
 }
 
 body:json {
-  {"event_id":"evt_1001","type":"payment.succeeded","amount":4900,"currency":"GBP"}
+  {
+    "event_id": "evt_replay_001",
+    "type": "payment.succeeded",
+    "amount": 2500
+  }
+}
+
+script:pre-request {
+  if (bru.getVar("replayBody")) {
+    req.setBody(bru.getVar("replayBody"));
+    req.setHeader("X-Webhook-Timestamp", bru.getVar("replayTs"));
+    req.setHeader("X-Webhook-Signature", bru.getVar("replaySig"));
+  }
 }
 
 tests {
-  test("returns 200", function() {
-    expect(res.getStatus()).to.equal(200);
+  test("replay rejected 409", () => {
+    expect(res.getStatus()).to.equal(409);
   });
 }

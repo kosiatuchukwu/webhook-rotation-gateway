@@ -1,5 +1,5 @@
 import json
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from app.auth import verify_webhook_signature
 from app.config import settings
@@ -36,9 +36,12 @@ async def receive_payment_webhook(request: Request) -> JSONResponse:
         )
 
     raw_body = await request.body()
-    key_used = verify_webhook_signature(raw_body, request.headers.get("X-Webhook-Signature"))
+    key_used = verify_webhook_signature(raw_body, request.headers.get("X-Webhook-Signature"), request.headers.get("X-Webhook-Timestamp"))
 
-    payload = json.loads(raw_body.decode("utf-8"))
+    try:
+        payload = json.loads(raw_body.decode("utf-8"))
+    except Exception as exc:
+        raise HTTPException(400, "Invalid JSON") from exc
     return JSONResponse(
         status_code=200,
         content={

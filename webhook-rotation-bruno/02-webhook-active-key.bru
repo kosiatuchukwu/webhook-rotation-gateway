@@ -12,16 +12,20 @@ post {
 
 headers {
   Content-Type: application/json
-  X-Tenant-ID: tenant-checkout
-  X-Webhook-Signature: sha256=3ef0fb2d50d8b0dddfbc6c3d6cb093aba335bec78ecffc424ba536088a16509a
+  X-Tenant-ID: tenant-active
 }
 
 body:json {
-  {"event_id":"evt_1001","type":"payment.succeeded","amount":4900,"currency":"GBP"}
+  {
+    "event_id": "evt_active_001",
+    "type": "payment.succeeded",
+    "amount": 2500
+  }
 }
 
 tests {
-  test("returns 200", function() {
+  test("active key 200", () => {
     expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().verified_with).to.equal("active");
   });
 }

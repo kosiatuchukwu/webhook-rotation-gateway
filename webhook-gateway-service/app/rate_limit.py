@@ -14,7 +14,7 @@ def check_rate_limit(tenant_id: str, route: str) -> tuple[bool, int, int, str]:
     window = settings.rate_limit_window_seconds
     limit = settings.rate_limit_max_requests
 
-    bucket_key = "global"
+    bucket_key = f"{tenant_id}:{route}"
     bucket = _REQUEST_LOG.setdefault(bucket_key, deque())
 
     while bucket and (now - bucket[0]) >= window:

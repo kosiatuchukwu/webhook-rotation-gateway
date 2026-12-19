@@ -11,7 +11,8 @@ get {
 }
 
 tests {
-  test("health endpoint responds", function() {
+  test("health ok", () => {
     expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().retiring_key_enabled).to.equal(bru.getEnvVar("expectRetiringEnabled") === "true");
   });
 }

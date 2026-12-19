@@ -12,16 +12,23 @@ post {
 
 headers {
   Content-Type: application/json
-  X-Tenant-ID: tenant-checkout
-  X-Webhook-Signature: malformed_signature_without_prefix
+  X-Tenant-ID: tenant-security
 }
 
 body:json {
-  {"event_id":"evt_1003","type":"payment.failed","amount":1500,"currency":"GBP"}
+  {
+    "event_id": "evt_malformed_001",
+    "type": "payment.succeeded",
+    "amount": 500
+  }
+}
+
+script:pre-request {
+  req.setHeader("X-Webhook-Signature", "malformed_no_prefix");
 }
 
 tests {
-  test("returns client error", function() {
+  test("malformed 400", () => {
     expect(res.getStatus()).to.equal(400);
   });
 }

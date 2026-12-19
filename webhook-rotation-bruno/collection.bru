@@ -1,0 +1,29 @@
+script:pre-request {
+  const CryptoJS = require("crypto-js");
+  if (req.getMethod().toUpperCase() === "POST") {
+    const name = req.getName();
+    const secret = bru.getEnvVar(name.toLowerCase().includes("retiring") ? "retiringSecret" : "activeSecret");
+    const bodyObj = typeof req.getBody() === "string" ? JSON.parse(req.getBody()) : { ...req.getBody() };
+    bodyObj.event_id = `${bodyObj.event_id}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    const rawBody = JSON.stringify(bodyObj);
+    req.setBody(rawBody);
+    const ts = Math.floor(Date.now() / 1000).toString();
+    const sig = CryptoJS.HmacSHA256(`${ts}.${rawBody}`, secret).toString(CryptoJS.enc.Hex);
+    req.setHeader("X-Webhook-Timestamp", ts);
+    req.setHeader("X-Webhook-Signature", `sha256=${sig}`);
+    if (name.startsWith("02")) {
+      bru.setVar("replayBody", rawBody);
+      bru.setVar("replayTs", ts);
+      bru.setVar("replaySig", `sha256=${sig}`);
+    }
+  }
+}
+
+tests {
+  test("never returns 5xx", () => {
+    expect(res.getStatus()).to.be.below(500);
+  });
+  test("under 250 ms", () => {
+    expect(res.getResponseTime()).to.be.below(250);
+  });
+}
